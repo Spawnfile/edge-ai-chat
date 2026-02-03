@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edge AI Chat</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <h1>Edge AI Chat</h1>
+            <div class="status-bar">
+                <div class="status-item" id="pi-status">
+                    <span class="status-dot"></span>
+                    <span>Pi: --</span>
+                </div>
+                <div class="status-item" id="jetson-status">
+                    <span class="status-dot"></span>
+                    <span>Jetson: --</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Health Dashboard -->
+        <div class="dashboard" id="dashboard">
+            <div class="health-card" id="pi-health">
+                <h3>🍓 Raspberry Pi</h3>
+                <div class="health-info">
+                    <p>CPU: <span id="pi-cpu">--</span>%</p>
+                    <p>RAM: <span id="pi-ram">--</span>%</p>
+                    <p>Disk: <span id="pi-disk">--</span>%</p>
+                    <p>Temp: <span id="pi-temp">--</span>°C</p>
+                </div>
+            </div>
+            <div class="health-card" id="jetson-health">
+                <h3>🤖 Jetson Nano</h3>
+                <div class="health-info">
+                    <p>Ollama: <span id="jetson-ollama">--</span></p>
+                    <p>Models: <span id="jetson-models">--</span></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chat Area -->
+        <div class="chat-container">
+            <div class="messages" id="messages">
+                <div class="message assistant">
+                    <p>Hello! I'm an AI assistant running on Jetson Nano. How can I help you?</p>
+                </div>
+            </div>
+
+            <form class="input-area" id="chat-form">
+                <select id="model-select">
+                    <option value="tinyllama">tinyllama</option>
+                </select>
+                <input type="text" id="message-input" placeholder="Type your message..." autocomplete="off">
+                <button type="submit" id="send-btn">Send</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>
