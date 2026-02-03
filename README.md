@@ -36,13 +36,13 @@ AI chat system based on Raspberry Pi and Jetson Nano, running on a local network
 **Terminal 1 - Jetson (LLM Server):**
 ```bash
 ssh <user>@<JETSON_IP>
-cd /home/alper/edge-chat && python3 main.py
+cd $PROJECT_PATH && python3 main.py
 ```
 
 **Terminal 2 - Pi (Web Server):**
 ```bash
 ssh <user>@<PI_IP>
-cd /home/alper/edge-chat && ./venv/bin/python main.py
+cd $PROJECT_PATH && ./venv/bin/python main.py
 ```
 
 ### 2. Access the UI
@@ -83,14 +83,14 @@ From browser: **http://<PI_IP>:XXXX**
 ┌─────────────────────────────────────────────────────────────┐
 │  5. START JETSON SERVER (Terminal 2)                        │
 │     $ ssh <user>@<JETSON_IP>                                │
-│     $ cd /home/alper/edge-chat && python3 main.py           │
+│     $ cd $PROJECT_PATH && python3 main.py           │
 │     (Keep this terminal open)                               │
 └─────────────────────────────────────────────────────────────┘
                           ↓
 ┌─────────────────────────────────────────────────────────────┐
 │  6. START PI SERVER (Terminal 3)                            │
 │     $ ssh <user>@<PI_IP>                                    │
-│     $ cd /home/alper/edge-chat && ./venv/bin/python main.py │
+│     $ cd $PROJECT_PATH && ./venv/bin/python main.py │
 │     (Keep this terminal open)                               │
 └─────────────────────────────────────────────────────────────┘
                           ↓
@@ -259,14 +259,14 @@ Browser → Pi:XXXX/api/chat → Jetson:XXXX/chat → Ollama:XXXXX/api/chat
 **Jetson (first time setup):**
 ```bash
 ssh <user>@<JETSON_IP>
-cd /home/alper/edge-chat
+cd $PROJECT_PATH
 pip3 install --user flask requests python-dotenv
 ```
 
 **Pi (first time setup):**
 ```bash
 ssh <user>@<PI_IP>
-cd /home/alper/edge-chat
+cd $PROJECT_PATH
 python3 -m venv venv
 ./venv/bin/pip install -r requirements.txt
 ```
