@@ -7,57 +7,75 @@
     <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
-    <div class="container">
-        <!-- Header -->
-        <header class="header">
-            <h1>Edge AI Chat</h1>
-            <div class="status-bar">
-                <div class="status-item" id="pi-status">
-                    <span class="status-dot"></span>
-                    <span>Pi: --</span>
-                </div>
-                <div class="status-item" id="jetson-status">
-                    <span class="status-dot"></span>
-                    <span>Jetson: --</span>
-                </div>
-            </div>
-        </header>
-
-        <!-- Health Dashboard -->
-        <div class="dashboard" id="dashboard">
-            <div class="health-card" id="pi-health">
-                <h3>🍓 Raspberry Pi</h3>
-                <div class="health-info">
-                    <p>CPU: <span id="pi-cpu">--</span>%</p>
-                    <p>RAM: <span id="pi-ram">--</span>%</p>
-                    <p>Disk: <span id="pi-disk">--</span>%</p>
-                    <p>Temp: <span id="pi-temp">--</span>°C</p>
-                </div>
-            </div>
-            <div class="health-card" id="jetson-health">
-                <h3>🤖 Jetson Nano</h3>
-                <div class="health-info">
-                    <p>Ollama: <span id="jetson-ollama">--</span></p>
-                    <p>Models: <span id="jetson-models">--</span></p>
-                </div>
-            </div>
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h2>Sessions</h2>
+            <button class="new-chat-btn" id="new-chat-btn" title="New Chat">+</button>
         </div>
+        <div class="session-list" id="session-list">
+            <!-- Sessions will be loaded here -->
+        </div>
+        <div class="sidebar-footer">
+            <span class="db-status" id="db-status">DB: --</span>
+        </div>
+    </aside>
 
-        <!-- Chat Area -->
-        <div class="chat-container">
-            <div class="messages" id="messages">
-                <div class="message assistant">
-                    <p>Hello! I'm an AI assistant running on Jetson Nano. How can I help you?</p>
+    <!-- Main Content -->
+    <div class="main-content">
+        <div class="container">
+            <!-- Header -->
+            <header class="header">
+                <button class="menu-btn" id="menu-btn" title="Toggle Sidebar">&#9776;</button>
+                <h1>Edge AI Chat</h1>
+                <div class="status-bar">
+                    <div class="status-item" id="pi-status">
+                        <span class="status-dot"></span>
+                        <span>Pi: --</span>
+                    </div>
+                    <div class="status-item" id="jetson-status">
+                        <span class="status-dot"></span>
+                        <span>Jetson: --</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Health Dashboard -->
+            <div class="dashboard" id="dashboard">
+                <div class="health-card" id="pi-health">
+                    <h3>Raspberry Pi</h3>
+                    <div class="health-info">
+                        <p>CPU: <span id="pi-cpu">--</span>%</p>
+                        <p>RAM: <span id="pi-ram">--</span>%</p>
+                        <p>Disk: <span id="pi-disk">--</span>%</p>
+                        <p>Temp: <span id="pi-temp">--</span>C</p>
+                    </div>
+                </div>
+                <div class="health-card" id="jetson-health">
+                    <h3>Jetson Nano</h3>
+                    <div class="health-info">
+                        <p>Ollama: <span id="jetson-ollama">--</span></p>
+                        <p>Models: <span id="jetson-models">--</span></p>
+                    </div>
                 </div>
             </div>
 
-            <form class="input-area" id="chat-form">
-                <select id="model-select">
-                    <option value="tinyllama">tinyllama</option>
-                </select>
-                <input type="text" id="message-input" placeholder="Type your message..." autocomplete="off">
-                <button type="submit" id="send-btn">Send</button>
-            </form>
+            <!-- Chat Area -->
+            <div class="chat-container">
+                <div class="messages" id="messages">
+                    <div class="message assistant">
+                        <p>Hello! I'm an AI assistant running on Jetson Nano. How can I help you?</p>
+                    </div>
+                </div>
+
+                <form class="input-area" id="chat-form">
+                    <select id="model-select">
+                        <option value="tinyllama">tinyllama</option>
+                    </select>
+                    <input type="text" id="message-input" placeholder="Type your message..." autocomplete="off">
+                    <button type="submit" id="send-btn">Send</button>
+                </form>
+            </div>
         </div>
     </div>
 

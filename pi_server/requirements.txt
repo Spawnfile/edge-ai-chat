@@ -5,3 +5,10 @@ httpx
 psutil
 pydantic
 python-dotenv
+sqlalchemy[asyncio]
+asyncpg
+
+# Testing
+pytest
+pytest-asyncio
+aiosqlite

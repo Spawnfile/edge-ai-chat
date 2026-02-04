@@ -1,4 +1,35 @@
-// Health Check - every 5 seconds
+// ============== State ==============
+let currentSessionId = localStorage.getItem('currentSessionId') || null;
+let dbAvailable = false;
+
+// ============== DOM Elements ==============
+const messagesDiv = document.getElementById('messages');
+const chatForm = document.getElementById('chat-form');
+const messageInput = document.getElementById('message-input');
+const sendBtn = document.getElementById('send-btn');
+const modelSelect = document.getElementById('model-select');
+const sessionList = document.getElementById('session-list');
+const newChatBtn = document.getElementById('new-chat-btn');
+const menuBtn = document.getElementById('menu-btn');
+const sidebar = document.getElementById('sidebar');
+const dbStatus = document.getElementById('db-status');
+
+// ============== Sidebar Toggle ==============
+menuBtn.addEventListener('click', () => {
+    sidebar.classList.toggle('open');
+});
+
+// Close sidebar when clicking outside on mobile
+document.addEventListener('click', (e) => {
+    if (window.innerWidth <= 768 &&
+        !sidebar.contains(e.target) &&
+        !menuBtn.contains(e.target) &&
+        sidebar.classList.contains('open')) {
+        sidebar.classList.remove('open');
+    }
+});
+
+// ============== Health Check ==============
 async function updateHealth() {
     // Pi Health
     try {
@@ -16,6 +47,11 @@ async function updateHealth() {
             document.getElementById('pi-ram').textContent = pi.memory_percent;
             document.getElementById('pi-disk').textContent = pi.disk_percent;
             document.getElementById('pi-temp').textContent = pi.temperature || '--';
+
+            // Update DB status
+            dbAvailable = pi.db_available || false;
+            dbStatus.textContent = dbAvailable ? 'DB: Online' : 'DB: Offline';
+            dbStatus.className = dbAvailable ? 'db-status online' : 'db-status offline';
         } else {
             piDot.className = 'status-dot offline';
         }
@@ -55,29 +91,165 @@ async function updateHealth() {
 }
 
 function updateModelSelect(models) {
-    const select = document.getElementById('model-select');
-    const currentValue = select.value;
+    const currentValue = modelSelect.value;
 
-    select.innerHTML = '';
+    modelSelect.innerHTML = '';
     models.forEach(model => {
         const option = document.createElement('option');
         option.value = model;
         option.textContent = model;
-        select.appendChild(option);
+        modelSelect.appendChild(option);
     });
 
     if (models.includes(currentValue)) {
-        select.value = currentValue;
+        modelSelect.value = currentValue;
     }
 }
 
-// Chat operations
-const messagesDiv = document.getElementById('messages');
-const chatForm = document.getElementById('chat-form');
-const messageInput = document.getElementById('message-input');
-const sendBtn = document.getElementById('send-btn');
-const modelSelect = document.getElementById('model-select');
+// ============== Session Management ==============
+async function loadSessions() {
+    try {
+        const res = await fetch('/api/sessions');
+        const data = await res.json();
 
+        if (!data.db_available) {
+            sessionList.innerHTML = '<div class="no-sessions">DB offline</div>';
+            return;
+        }
+
+        if (data.sessions.length === 0) {
+            sessionList.innerHTML = '<div class="no-sessions">No sessions yet</div>';
+            return;
+        }
+
+        sessionList.innerHTML = '';
+        data.sessions.forEach(session => {
+            const item = document.createElement('div');
+            item.className = 'session-item' + (session.id === currentSessionId ? ' active' : '');
+            item.dataset.id = session.id;
+
+            const title = session.title || 'New Chat';
+            const date = new Date(session.updated_at).toLocaleDateString();
+
+            item.innerHTML = `
+                <div class="session-info">
+                    <span class="session-title">${escapeHtml(title)}</span>
+                    <span class="session-date">${date}</span>
+                </div>
+                <button class="delete-session-btn" title="Delete">&times;</button>
+            `;
+
+            // Click to load session
+            item.querySelector('.session-info').addEventListener('click', () => {
+                loadSession(session.id);
+            });
+
+            // Delete button
+            item.querySelector('.delete-session-btn').addEventListener('click', (e) => {
+                e.stopPropagation();
+                deleteSession(session.id);
+            });
+
+            sessionList.appendChild(item);
+        });
+    } catch (e) {
+        console.error('Failed to load sessions:', e);
+        sessionList.innerHTML = '<div class="no-sessions">Error loading</div>';
+    }
+}
+
+async function loadSession(sessionId) {
+    try {
+        const res = await fetch(`/api/sessions/${sessionId}`);
+        const data = await res.json();
+
+        if (data.error) {
+            console.error('Failed to load session:', data.error);
+            return;
+        }
+
+        currentSessionId = sessionId;
+        localStorage.setItem('currentSessionId', sessionId);
+
+        // Clear messages and load history
+        messagesDiv.innerHTML = '';
+
+        if (data.messages.length === 0) {
+            // Show welcome message for empty session
+            addMessage("Hello! I'm an AI assistant running on Jetson Nano. How can I help you?", 'assistant');
+        } else {
+            data.messages.forEach(msg => {
+                addMessage(msg.content, msg.role);
+            });
+        }
+
+        // Update active state in sidebar
+        document.querySelectorAll('.session-item').forEach(item => {
+            item.classList.toggle('active', item.dataset.id === sessionId);
+        });
+
+        // Close sidebar on mobile
+        if (window.innerWidth <= 768) {
+            sidebar.classList.remove('open');
+        }
+    } catch (e) {
+        console.error('Failed to load session:', e);
+    }
+}
+
+async function createNewSession() {
+    // If DB not available, just clear chat
+    if (!dbAvailable) {
+        currentSessionId = null;
+        localStorage.removeItem('currentSessionId');
+        clearChat();
+        return;
+    }
+
+    try {
+        const res = await fetch('/api/sessions', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ model: modelSelect.value })
+        });
+        const data = await res.json();
+
+        if (data.session) {
+            currentSessionId = data.session.id;
+            localStorage.setItem('currentSessionId', currentSessionId);
+            clearChat();
+            await loadSessions();
+        }
+    } catch (e) {
+        console.error('Failed to create session:', e);
+    }
+}
+
+async function deleteSession(sessionId) {
+    if (!confirm('Delete this session?')) return;
+
+    try {
+        await fetch(`/api/sessions/${sessionId}`, { method: 'DELETE' });
+
+        // If deleted current session, clear chat
+        if (sessionId === currentSessionId) {
+            currentSessionId = null;
+            localStorage.removeItem('currentSessionId');
+            clearChat();
+        }
+
+        await loadSessions();
+    } catch (e) {
+        console.error('Failed to delete session:', e);
+    }
+}
+
+function clearChat() {
+    messagesDiv.innerHTML = '';
+    addMessage("Hello! I'm an AI assistant running on Jetson Nano. How can I help you?", 'assistant');
+}
+
+// ============== Chat Operations ==============
 function addMessage(content, type) {
     const msgDiv = document.createElement('div');
     msgDiv.className = `message ${type}`;
@@ -94,7 +266,12 @@ function escapeHtml(text) {
 }
 
 async function sendMessage(message) {
-    // Add user message
+    // If DB available and no session, create one first
+    if (dbAvailable && !currentSessionId) {
+        await createNewSession();
+    }
+
+    // Add user message to UI
     addMessage(message, 'user');
 
     // Placeholder for AI response
@@ -105,13 +282,20 @@ async function sendMessage(message) {
     messageInput.disabled = true;
 
     try {
+        const payload = {
+            message: message,
+            model: modelSelect.value
+        };
+
+        // Include session_id if available
+        if (currentSessionId) {
+            payload.session_id = currentSessionId;
+        }
+
         const response = await fetch('/api/chat', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                message: message,
-                model: modelSelect.value
-            })
+            body: JSON.stringify(payload)
         });
 
         const reader = response.body.getReader();
@@ -156,6 +340,11 @@ async function sendMessage(message) {
             aiMsg.className = 'message error';
         }
 
+        // Refresh session list to update title
+        if (dbAvailable) {
+            await loadSessions();
+        }
+
     } catch (e) {
         aiMsg.className = 'message error';
         aiP.textContent = 'Connection error: ' + e.message;
@@ -166,7 +355,7 @@ async function sendMessage(message) {
     messageInput.focus();
 }
 
-// Form submit
+// ============== Event Listeners ==============
 chatForm.addEventListener('submit', (e) => {
     e.preventDefault();
     const message = messageInput.value.trim();
@@ -176,7 +365,6 @@ chatForm.addEventListener('submit', (e) => {
     }
 });
 
-// Send with Enter
 messageInput.addEventListener('keypress', (e) => {
     if (e.key === 'Enter' && !e.shiftKey) {
         e.preventDefault();
@@ -184,6 +372,19 @@ messageInput.addEventListener('keypress', (e) => {
     }
 });
 
-// Initialize
-updateHealth();
+newChatBtn.addEventListener('click', createNewSession);
+
+// ============== Initialize ==============
+async function init() {
+    await updateHealth();
+    await loadSessions();
+
+    // Load last session if exists
+    if (currentSessionId && dbAvailable) {
+        await loadSession(currentSessionId);
+    }
+}
+
+init();
 setInterval(updateHealth, 5000);
+setInterval(loadSessions, 10000); // Refresh sessions list periodically
