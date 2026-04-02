@@ -47,16 +47,22 @@ def health_check():
 
 @app.route("/chat", methods=["POST"])
 def chat():
-    """Chat with LLM - streaming response"""
+    """Chat with LLM - streaming response with message history support"""
     data = request.get_json()
-    message = data.get("message", "")
     model = data.get("model", "qwen2.5:0.5b")
+
+    # Support both single message and messages array (for history/context)
+    messages = data.get("messages", None)
+    if messages is None:
+        # Backward compatibility: single message format
+        message = data.get("message", "")
+        messages = [{"role": "user", "content": message}]
 
     def generate():
         try:
             payload = {
                 "model": model,
-                "messages": [{"role": "user", "content": message}],
+                "messages": messages,
                 "stream": True
             }
 

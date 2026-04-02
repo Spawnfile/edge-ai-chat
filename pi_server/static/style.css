@@ -9,6 +9,149 @@ body {
     background: #1a1a2e;
     color: #eee;
     min-height: 100vh;
+    display: flex;
+}
+
+/* Sidebar */
+.sidebar {
+    width: 260px;
+    background: #16162a;
+    border-right: 1px solid #333;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: 100;
+}
+
+.sidebar-header {
+    padding: 1rem;
+    border-bottom: 1px solid #333;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.sidebar-header h2 {
+    font-size: 1.1rem;
+    color: #00d9ff;
+}
+
+.new-chat-btn {
+    background: #00d9ff;
+    color: #000;
+    border: none;
+    width: 32px;
+    height: 32px;
+    border-radius: 6px;
+    font-size: 1.2rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s;
+}
+
+.new-chat-btn:hover {
+    background: #00b8d9;
+}
+
+.session-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 0.5rem;
+}
+
+.session-item {
+    display: flex;
+    align-items: center;
+    padding: 0.75rem;
+    border-radius: 8px;
+    cursor: pointer;
+    margin-bottom: 0.25rem;
+    transition: background 0.2s;
+}
+
+.session-item:hover {
+    background: #252540;
+}
+
+.session-item.active {
+    background: #333355;
+}
+
+.session-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.session-title {
+    display: block;
+    font-size: 0.9rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.session-date {
+    display: block;
+    font-size: 0.75rem;
+    color: #888;
+    margin-top: 0.25rem;
+}
+
+.delete-session-btn {
+    background: transparent;
+    border: none;
+    color: #666;
+    font-size: 1.2rem;
+    cursor: pointer;
+    padding: 0.25rem 0.5rem;
+    border-radius: 4px;
+    opacity: 0;
+    transition: opacity 0.2s, color 0.2s;
+}
+
+.session-item:hover .delete-session-btn {
+    opacity: 1;
+}
+
+.delete-session-btn:hover {
+    color: #ff4444;
+}
+
+.no-sessions {
+    text-align: center;
+    color: #666;
+    padding: 2rem 1rem;
+    font-size: 0.9rem;
+}
+
+.sidebar-footer {
+    padding: 0.75rem 1rem;
+    border-top: 1px solid #333;
+    font-size: 0.8rem;
+}
+
+.db-status {
+    color: #888;
+}
+
+.db-status.online {
+    color: #00ff88;
+}
+
+.db-status.offline {
+    color: #ff4444;
+}
+
+/* Main Content */
+.main-content {
+    flex: 1;
+    margin-left: 260px;
+    min-height: 100vh;
 }
 
 .container {
@@ -25,6 +168,23 @@ body {
     text-align: center;
     padding: 1rem 0;
     border-bottom: 1px solid #333;
+    position: relative;
+}
+
+.menu-btn {
+    display: none;
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    background: transparent;
+    border: 1px solid #444;
+    color: #fff;
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+    font-size: 1.2rem;
+    cursor: pointer;
 }
 
 .header h1 {
@@ -189,21 +349,43 @@ body {
 }
 
 /* Scrollbar */
-.messages::-webkit-scrollbar {
+.messages::-webkit-scrollbar,
+.session-list::-webkit-scrollbar {
     width: 6px;
 }
 
-.messages::-webkit-scrollbar-track {
+.messages::-webkit-scrollbar-track,
+.session-list::-webkit-scrollbar-track {
     background: #1a1a2e;
 }
 
-.messages::-webkit-scrollbar-thumb {
+.messages::-webkit-scrollbar-thumb,
+.session-list::-webkit-scrollbar-thumb {
     background: #444;
     border-radius: 3px;
 }
 
 /* Mobile */
-@media (max-width: 600px) {
+@media (max-width: 768px) {
+    .sidebar {
+        transform: translateX(-100%);
+        transition: transform 0.3s ease;
+    }
+
+    .sidebar.open {
+        transform: translateX(0);
+    }
+
+    .main-content {
+        margin-left: 0;
+    }
+
+    .menu-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
     .dashboard {
         grid-template-columns: 1fr;
     }

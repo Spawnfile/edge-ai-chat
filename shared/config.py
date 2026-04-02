@@ -33,6 +33,9 @@ class Config:
     # Ollama
     OLLAMA_URL: str = os.getenv("OLLAMA_URL", "http://localhost:11434")
 
+    # Database
+    DATABASE_URL: str = os.getenv("DATABASE_URL", "")
+
 
 # Singleton instance
 _config = None
